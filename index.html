@@ -1,131 +1,148 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Content Calendar — @offscript.page</title>
 <script>document.documentElement.style.setProperty('--accent',localStorage.getItem('cc-accent2')||'#EAFF00')</script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,700;0,900;1,900&family=Archivo+Narrow:wght@600;700&display=swap" rel="stylesheet">
-<style>
-:root{--canvas:#EAE9E2;--ink:#000;--neon:#EAFF00;--accent:#EAFF00}
-*{box-sizing:border-box}body{margin:0;font-family:Archivo,Arial,sans-serif;background:var(--canvas);color:var(--ink);overflow-x:hidden}
-header{position:relative;padding:28px 32px 0;overflow:visible}
-.toprow{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
-.kicker{font-family:"Archivo Narrow",sans-serif;font-weight:700;letter-spacing:3px;text-transform:uppercase;font-size:14px}
-h1{margin:0 0 0 10px;padding-bottom:.12em;font-size:clamp(84px,16vw,240px);font-weight:900;font-style:italic;letter-spacing:-.045em;line-height:.82;text-transform:lowercase;color:var(--accent);-webkit-text-stroke:3px #000;text-shadow:6px 6px 0 #000}
-.sub{font-weight:700;margin:10px 0 0;position:relative;z-index:2;font-size:17px}
-.sub a{color:#000;background:var(--accent);padding:2px 8px;text-decoration:none;border:2px solid #000}
-.swatches{position:relative;padding-top:4px}
-.wheel{width:46px;height:46px;border-radius:50%;border:3px solid #000;cursor:pointer;padding:0;background:conic-gradient(#EAFF00,#00b4a0,#2f7bff,#ff5fa2,#dd0426,#EAFF00);box-shadow:3px 3px 0 #000;transition:transform .2s}
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,700;0,900;1,900&family=Archivo+Narrow:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{fontFamily:{sans:['Archivo','Helvetica','Arial','sans-serif']}}}}</script>
+<style type="text/tailwindcss">
+@layer base{body{@apply m-0 font-sans antialiased overflow-x-hidden;}}
+@layer components{
+ .chip,.act{@apply bg-white border border-[#e5e5e5] rounded-full px-4 py-2 cursor-pointer font-semibold text-base;}
+ .iconbtn{@apply text-lg leading-none px-2.5 py-1.5;}
+ .next,.stat{@apply bg-white border border-[#e5e5e5] rounded-2xl p-5;}
+ .pickdlg{@apply border border-[#e5e5e5] rounded-[20px] p-6 bg-white shadow-2xl;}
+}
+:root{--canvas:#fafafa;--ink:#111;--accent:#EAFF00;--line:#e5e5e5;--muted:#737373}
+*{box-sizing:border-box}body{margin:0;font-family:Archivo,Helvetica,Arial,sans-serif;background:var(--canvas);color:var(--ink);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+header{padding:28px 40px 0;max-width:1560px;margin:auto}
+.toprow{display:flex;justify-content:space-between;align-items:center}
+.kicker{font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.swatches{position:relative}
+.wheel{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);cursor:pointer;padding:0;background:conic-gradient(#EAFF00,#00b4a0,#2f7bff,#ff5fa2,#dd0426,#EAFF00);transition:transform .25s}
 .wheel:hover{transform:rotate(40deg)}
-.wheel::after{content:"";display:block;width:14px;height:14px;border-radius:50%;background:var(--accent);border:3px solid #000;margin:auto}
-.palette{display:none;position:absolute;right:0;top:56px;gap:8px;background:#fff;border:3px solid #000;box-shadow:5px 5px 0 #000;padding:10px;z-index:20}
+.wheel::after{content:"";display:block;width:12px;height:12px;border-radius:50%;background:var(--accent);border:2px solid #fff;margin:auto}
+.palette{display:none;position:absolute;right:0;top:44px;gap:8px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 32px rgba(0,0,0,.10);padding:12px;z-index:20}
 .palette.open{display:flex}
-.sw{width:34px;height:34px;border-radius:50%;border:3px solid #000;cursor:pointer;padding:0}
-.sw.on{outline:3px solid #000;outline-offset:2px}
-main{padding:0 32px;max-width:1280px;margin:auto}
-.reels{display:flex;gap:22px;align-items:flex-start;margin:34px 0 8px;flex-wrap:wrap}
-.reel{flex:1 1 200px;max-width:300px;background:#000;color:#fff;text-decoration:none;border:3px solid #000;padding:18px;min-height:230px;display:flex;flex-direction:column;justify-content:space-between;transition:transform .15s}
-.reel:nth-child(1){transform:rotate(-3deg)}.reel:nth-child(2){transform:rotate(2deg) translateY(18px);background:var(--accent);color:#000}
-.reel:nth-child(3){transform:rotate(-2deg)}.reel:nth-child(4){transform:rotate(3deg) translateY(14px);background:#fff;color:#000}
-.reel:hover{transform:rotate(0) translateY(-4px)}
-.reel .play{font-size:44px;font-weight:900;font-style:italic;line-height:1}
-.reel b{font-size:24px;font-weight:900;letter-spacing:-.02em;line-height:1.05;text-transform:uppercase}
-.reel small{font-family:"Archivo Narrow",sans-serif;font-weight:700;letter-spacing:2px;text-transform:uppercase}
-.big{font-size:clamp(56px,8.5vw,120px);font-weight:900;font-style:italic;letter-spacing:-.04em;line-height:.9;text-transform:uppercase;margin:44px 0 6px}
-.big span{background:var(--accent);padding:0 14px;border:3px solid #000;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-.next{border:3px solid #000;background:#fff;padding:20px 22px;margin:18px 0;box-shadow:8px 8px 0 #000}
-.next b{text-transform:uppercase;font-size:13px;letter-spacing:3px;font-family:"Archivo Narrow",sans-serif}
-.bar{display:flex;gap:0;flex-wrap:wrap;margin:16px 0;align-items:center}
-button.chip,button.act{background:#fff;border:3px solid #000;border-radius:0;padding:9px 18px;cursor:pointer;font:inherit;font-weight:900;text-transform:uppercase;margin-right:-3px}
-button.chip.on{background:var(--accent);color:#000}
-button.chip:hover,button.act:hover{background:#000;color:var(--accent)}
-button.act{background:#000;color:var(--accent)}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);border:3px solid #000;background:#fff;box-shadow:8px 8px 0 #000}
-.dow{font-family:"Archivo Narrow",sans-serif;font-size:14px;font-weight:700;text-transform:uppercase;letter-spacing:2px;padding:10px;background:#000;color:var(--accent)}
-.day{border:1px solid #000;min-height:122px;padding:8px;font-size:12px;background:var(--canvas)}
-.day.dim{opacity:.35}.day.today{background:var(--accent)}
-.day .n{font-weight:900;font-style:italic;font-size:22px;margin-bottom:6px}
-.ev{position:relative;border:2px solid #000;padding:6px 8px;margin-bottom:6px;cursor:pointer;font-weight:700;background:#fff}
-.ev.reel-ev{background:#000;color:#fff}.ev.carousel-ev{background:var(--accent)}.ev.story-ev{background:#fff}
-.ev small{display:block;text-transform:uppercase;font-size:10px;letter-spacing:1px;font-weight:900;font-family:"Archivo Narrow",sans-serif}
-.ev .tip{display:none;position:absolute;z-index:9;left:0;top:calc(100% + 6px);width:240px;background:#000;color:#fff;padding:10px 12px;font-size:12px;line-height:1.5}
-.ev:hover .tip{display:block}.ev.posted{opacity:.5}.ev.posted .t{text-decoration:line-through}
-h2{margin:40px 0 12px;font-size:clamp(48px,6.5vw,88px);font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:-.03em;line-height:.9}
-table{width:100%;border-collapse:collapse;background:#fff;border:3px solid #000;box-shadow:8px 8px 0 #000}
-td,th{padding:11px 14px;text-align:left;border-bottom:2px solid #000;font-size:14px}
-th{background:#000;color:var(--accent);text-transform:uppercase;font-size:12px;letter-spacing:2px;font-family:"Archivo Narrow",sans-serif}
-select,input{font:inherit;padding:9px 10px;border:3px solid #000;border-radius:0;background:#fff;font-weight:700}
-form.add{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
-.marquee{display:flex;overflow:hidden;margin:52px -32px 0;border-top:3px solid #000}
-.marquee .track{display:flex;flex-shrink:0;animation:scroll 18s linear infinite}
-.oval{flex-shrink:0;width:230px;height:74px;border-radius:50%;border:3px solid #000;display:flex;align-items:center;justify-content:center;font-family:"Archivo Narrow",sans-serif;font-weight:700;font-size:26px;letter-spacing:1px;text-transform:uppercase;margin:0 -6px;background:var(--accent)}
-.oval.alt{background:#000;color:var(--accent)}
+.sw{width:28px;height:28px;border-radius:50%;border:1px solid var(--line);cursor:pointer;padding:0}
+.sw.on{outline:2px solid var(--ink);outline-offset:2px}
+.layout{display:grid;grid-template-columns:250px minmax(0,1fr) 300px;gap:48px;max-width:1560px;margin:auto;padding:0 40px;align-items:start}
+main{min-width:0}
+aside{position:sticky;top:28px;margin-top:56px}
+aside h3{font-size:12px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin:0 0 16px}
+.prompt{font-size:clamp(30px,4vw,52px);font-weight:800;letter-spacing:-.035em;margin:36px 0 0}.big{font-size:clamp(48px,6vw,84px);font-weight:800;letter-spacing:-.04em;line-height:1;margin:18px 0 8px}
+.big span{background:var(--accent);padding:0 12px;border-radius:6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.next{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:16px}
+.next b{font-size:11px;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:12px}
+.stat b{font-size:34px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.stat span{display:block;font-size:12px;color:var(--muted);margin-top:4px;text-transform:capitalize}
+.iconbtn{font-size:18px;line-height:1;padding:7px 10px}.iconbtn i{font-size:18px}.pickdlg{border:1px solid var(--line);border-radius:20px;padding:22px;background:#fff;box-shadow:0 24px 60px rgba(0,0,0,.18)}.pickdlg::backdrop{background:rgba(0,0,0,.35)}.bar{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0;align-items:center}
+button.chip,button.act{font-size:16px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:8px 16px;cursor:pointer;font:inherit;font-weight:600;font-size:14px;color:var(--ink)}
+button.chip:hover{border-color:var(--ink)}
+button.chip.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+button.chip:disabled{opacity:.35;cursor:default}
+button.act{background:var(--ink);color:#fff;border-color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.dow{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.14em;padding:12px;color:var(--muted);border-bottom:1px solid var(--line)}
+.day{min-height:118px;padding:10px;font-size:12px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.day.dim{opacity:.35}.day.past{opacity:.4}.day.past .ev{text-decoration:line-through}
+.day.today{background:color-mix(in srgb,var(--accent) 22%,#fff)}
+.day .n{font-weight:700;font-size:16px;margin-bottom:6px}
+.ev{position:relative;border-radius:8px;padding:6px 8px;margin-bottom:6px;cursor:pointer;font-weight:600;background:#f5f5f5}
+.ev.reel-ev{background:var(--ink);color:#fff}.ev.carousel-ev{background:var(--accent)}.ev.story-ev{background:#fff;border:1px solid var(--line)}
+.ev small{display:block;text-transform:uppercase;font-size:9px;letter-spacing:.12em;font-weight:700;opacity:.65}
+.ev .tip{display:none;position:absolute;z-index:9;left:0;top:calc(100% + 6px);width:240px;background:var(--ink);color:#fff;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.5}
+.ev:hover .tip{display:block}.ev.postponed{opacity:.55;border:1px dashed #a3a3a3}.ev.posted{opacity:.5}.ev.posted .t{text-decoration:line-through}
+h2{margin:48px 0 16px;font-size:clamp(36px,4.5vw,56px);font-weight:800;letter-spacing:-.035em;line-height:1}
+table{width:100%;table-layout:fixed;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden}
+td,th{padding:13px 16px;text-align:left;border-bottom:1px solid var(--line);font-size:14px;overflow:hidden;text-overflow:ellipsis;word-break:break-word}
+th{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+tr:last-child td{border-bottom:none}
+tr.row-reel td:first-child{box-shadow:inset 5px 0 0 var(--ink)}
+tr.row-carousel td:first-child{box-shadow:inset 5px 0 0 var(--accent)}
+tr.row-story td:first-child{box-shadow:inset 5px 0 0 #c4c4c4}
+tr.row-reel{background:#fcfcfc}tr.row-carousel{background:color-mix(in srgb,var(--accent) 6%,#fff)}tr.row-story{background:#fff}
+select,input{font:inherit;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+form.add{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.pager{display:flex;gap:8px;align-items:center;margin:16px 0}
+.pager b{margin:0 8px;font-size:14px;color:var(--muted)}
+.marquee{display:flex;overflow:hidden;margin:22px 0 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.marquee .track{display:flex;flex-shrink:0;animation:scroll 22s linear infinite}
+.oval{flex-shrink:0;padding:16px 28px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.oval.alt{color:var(--ink)}
 @keyframes scroll{to{transform:translateX(-100%)}}
-
-.layout{display:grid;grid-template-columns:250px minmax(0,1fr) 300px;gap:28px;max-width:1560px;margin:auto;padding:0 32px;align-items:start}
-.layout main{padding:0;max-width:none;margin:0;min-width:0}
-aside{position:sticky;top:24px;margin-top:34px}
-aside h3{font-family:"Archivo Narrow",sans-serif;text-transform:uppercase;letter-spacing:3px;font-size:14px;margin:0 0 12px}
-.xlink{display:block;background:#fff;border:3px solid #000;box-shadow:5px 5px 0 #000;padding:14px 16px;margin-bottom:14px;color:#000;text-decoration:none;font-weight:900;text-transform:uppercase;line-height:1.15}
-.xlink small{display:block;font-family:"Archivo Narrow",sans-serif;font-weight:700;letter-spacing:2px;font-size:11px;margin-top:4px}
-.xlink:hover{background:var(--accent)}
-.stat{border:3px solid #000;background:#fff;box-shadow:5px 5px 0 #000;padding:16px;margin-bottom:14px}
-.stat b{font-size:40px;font-weight:900;font-style:italic;line-height:1}
-.stat span{display:block;font-family:"Archivo Narrow",sans-serif;text-transform:uppercase;letter-spacing:2px;font-size:12px;font-weight:700;margin-top:4px}
-
-.up{background:#fff;border:3px solid #000;box-shadow:5px 5px 0 #000;padding:14px 16px;margin-bottom:14px;cursor:pointer}
-.up:hover{background:var(--accent)}
-.up .when{font-family:"Archivo Narrow",sans-serif;font-weight:700;letter-spacing:2px;text-transform:uppercase;font-size:12px}
-.up b{display:block;font-size:18px;font-weight:900;line-height:1.15;margin:4px 0}
-.up small{text-transform:uppercase;font-weight:700;font-size:11px;letter-spacing:1px}
-.fmt{display:inline-flex;align-items:center;gap:7px;font-weight:900;text-transform:uppercase;font-size:12px;letter-spacing:1px}
-.fmt svg{width:20px;height:20px;flex-shrink:0}
-.pager{display:flex;gap:0;align-items:center;margin:14px 0}
-.pager b{margin:0 14px;text-transform:uppercase}
-.sitefoot{max-width:1560px;margin:20px auto 0;padding:10px 32px 40px}
-.marquee{margin-left:0;margin-right:0}
+.sitefoot{max-width:1560px;margin:0 auto;padding:56px 40px 64px}
+.sitefoot h1{margin:0;font-size:clamp(72px,13vw,200px);font-weight:800;letter-spacing:-.05em;line-height:.95;text-transform:lowercase;color:var(--ink)}
+.legend{display:flex;gap:22px;flex-wrap:wrap;margin-top:26px;font-size:13px;font-weight:600}.legend{font-size:18px}.legend i{display:inline-block;width:34px;height:34px;border-radius:4px;margin-right:8px;vertical-align:-2px;border:1px solid var(--line)}.sub{color:var(--muted);margin-top:14px;font-size:15px}
+.sub a{color:var(--ink);font-weight:700;text-decoration:none;border-bottom:3px solid var(--accent)}
 @media(max-width:1100px){.layout{grid-template-columns:200px minmax(0,1fr)}.rightbar{display:none}}
-@media(max-width:760px){.layout{grid-template-columns:1fr;padding:0 16px}.leftbar{order:2}aside{position:static}}
-@media(max-width:760px){header,main{padding-left:16px;padding-right:16px}.grid{grid-template-columns:repeat(7,minmax(56px,1fr));overflow-x:auto}.day{min-height:88px;font-size:10px}.marquee{margin-left:-16px;margin-right:-16px}h1{-webkit-text-stroke:2px #000;text-shadow:4px 4px 0 #000}}
+@media(max-width:760px){
+ header,.layout,.sitefoot{padding-left:16px;padding-right:16px}
+ .layout{grid-template-columns:1fr;gap:0}
+ aside{position:static;margin-top:24px}
+ .grid{grid-template-columns:repeat(7,1fr)}
+ .dow{padding:8px 2px;font-size:9px;text-align:center}
+ .day{min-height:72px;padding:3px;font-size:9px;overflow:hidden}
+ .day .n{font-size:14px;margin-bottom:3px}
+ .ev{padding:3px 4px;margin-bottom:3px;overflow:hidden;border-radius:5px}
+ .ev small{font-size:7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ .ev .t{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.25;word-break:break-word}
+ .ev .tip{display:none!important}
+ td,th{padding:10px 8px;font-size:12px}
+ .prompt{font-size:clamp(30px,4vw,52px);font-weight:800;letter-spacing:-.035em;margin:36px 0 0}.big{font-size:42px}h2{font-size:36px}
+ form.add input,form.add select{width:100%}
+}
+
 </style></head><body>
-<header>
-<div class="toprow"><div class="kicker">Content calendar · est. 2026</div><div class="swatches" id="sw"></div></div>
+<header class="px-4 md:px-10 pt-7 max-w-[1560px] mx-auto">
+<div class="toprow"><div></div><div class="swatches" id="sw"></div></div>
 </header>
-<div class="layout">
-<aside class="leftbar"><h3>Upcoming</h3><div id="upcoming"></div></aside>
-<main id="main">
+<div class="layout px-4 md:px-10 max-w-[1560px] mx-auto">
+<div></div>
+<main id="main" class="min-w-0">
 <div class="big" id="big"></div>
-<div class="bar" id="filters"></div>
 <div class="bar"><button class="chip" onclick="move(-1)">← Prev</button><b id="mlabel" style="margin:0 14px;text-transform:uppercase"></b><button class="chip" onclick="move(1)">Next →</button></div>
 <div class="grid" id="cal"></div>
 <h2>All posts</h2>
-<form class="add" id="add"><input type="date" id="d" required><input type="time" id="tm"><select id="f"><option>reel</option><option>carousel</option><option>story</option></select>
-<input id="t" placeholder="Hook / title idea" required style="flex:1;min-width:200px"><button class="act">Add</button></form>
-<table><thead><tr><th>Date</th><th>Format</th><th>Idea</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table><div class="pager" id="pager"></div>
-<div class="marquee" aria-hidden="true"><div class="track" id="mq1"></div><div class="track" id="mq2"></div></div>
+<div class="bar">
+<button class="chip iconbtn" title="Filter" onclick="document.getElementById('filterdlg').showModal()"><i class="ph ph-funnel"></i></button>
+<button class="chip iconbtn" title="Sort" onclick="document.getElementById('sortdlg').showModal()"><i class="ph ph-sort-ascending"></i></button>
+</div>
+<dialog id="filterdlg" class="pickdlg"><div class="bar" id="filters"></div>
+<button class="chip iconbtn" title="Close" onclick="this.closest('dialog').close()"><i class="ph ph-x"></i></button></dialog>
+<dialog id="sortdlg" class="pickdlg"><div class="bar">
+<button class="chip iconbtn" title="From today" onclick="setSort('today')"><i class="ph ph-calendar-check"></i></button>
+<button class="chip iconbtn" title="Latest first" onclick="setSort('latest')"><i class="ph ph-arrow-down"></i></button>
+<button class="chip iconbtn" title="Oldest first" onclick="setSort('oldest')"><i class="ph ph-arrow-up"></i></button>
+<button class="chip iconbtn" title="Close" onclick="this.closest('dialog').close()"><i class="ph ph-x"></i></button>
+</div></dialog>
+
+<table><thead><tr><th>Date</th><th>Idea</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table><div class="pager" id="pager"></div>
+
 </main>
 <aside class="rightbar"><h3>Up next</h3><div class="next" id="next" style="margin:0 0 14px"></div><div id="stats"></div></aside>
 </div>
-<footer class="sitefoot"><h1>offscript</h1>
-<div class="sub"><a href="https://www.instagram.com/offscript.page/" target="_blank" rel="noopener">@offscript.page</a> · 3 reels + 2 carousels a week · stories on off days</div></footer>
+<footer class="sitefoot px-4 md:px-10 max-w-[1560px] mx-auto"><h1>offscript</h1>
+<div class="legend"><span><i style="background:var(--ink)"></i>Reel</span><span><i style="background:var(--accent)"></i>Carousel</span><span><i style="background:#c4c4c4"></i>Story</span></div><div class="sub"><a href="https://www.instagram.com/offscript.page/" target="_blank" rel="noopener">@offscript.page</a> · 3 reels + 2 carousels a week · stories on off days</div></footer>
 <script>
 const seed=[
-["2026-12-26","reel","Day 1 Sarvam hackathon","posted"],["2026-12-28","reel","Day 2-3 Sarvam hackathon","posted"],
-["2026-12-29","carousel","Startup grants carousel (sources cited)","posted"],["2026-12-30","reel","Day 4 Ghanti brand reel (7s, ready)","ready"],
-["2026-12-31","story","Year-end build recap story","idea"],["2027-01-01","reel","Day 5 Ghanti finale: submitted","draft"],
-["2027-01-02","carousel","Tools I used to build Ghanti","idea"],["2027-01-03","reel","Test: face-first talk + animation (ref DhiS6HxNP9j)","idea"],["2027-01-04","reel","My agent calls my phone (demo)","idea"],
-["2027-01-05","story","Poll: notifications or calls?","idea"],["2027-01-06","reel","Lucknow Tpot: building a tech community","idea"],
-["2027-01-07","carousel","Free credits stack for indie builders","idea"],["2027-01-08","reel","Chai + code life reel","idea"],
-["2027-01-11","reel","Klik: tap earbuds, take photo","idea"],["2027-01-12","story","Behind the scenes: desk setup","idea"],
-["2027-01-13","reel","5x hack wins: what actually worked","idea"],["2027-01-14","carousel","Hackathon submission checklist","idea"],
-["2027-01-15","reel","Toolbin: my saved posts, organized","idea"],["2027-01-18","reel","Build in public: week update","idea"],
-["2027-01-19","story","Q&A story","idea"],["2027-01-20","reel","One AI tool I use daily","idea"],
-["2027-01-21","carousel","APIs every indie hacker should know","idea"],["2027-01-22","reel","Lucknow tech scene reel","idea"]];
-let posts=JSON.parse(localStorage.getItem('cc-posts')||'null')||seed.map((s,i)=>({id:i,date:s[0],format:s[1],title:s[2],status:s[3]}));
-let filter='all',page=0,cursor=new Date(2026,11,1);
+["2026-12-30","reel","Sarvam AI Hackathon Day 4 reel","ready"],
+["2026-12-31","reel","Sarvam AI Hackathon Day 5 reel","ready"],
+["2027-01-02","reel","10 fun projects I created using AI — series ep.1","idea"],
+["2027-01-04","reel","Creativity vs intelligence talk (science-backed)","idea"],
+["2027-01-06","carousel","Top projects and things I did using Muse (Meta Muse)","idea"],
+["2027-01-08","reel","Work on your PC from anywhere: Tailscale + Termius","idea"]];
+let posts=JSON.parse(localStorage.getItem('cc-posts-v2')||'null')||[];
+posts=posts.filter(p=>p&&p.date&&p.title);posts.forEach(p=>{p.date=String(p.date);p.title=String(p.title);p.format=p.format||'reel';p.status=p.status||'idea'});
+seed.forEach((s,i)=>{if(!posts.some(p=>p.title===s[2]))posts.push({id:1000+i,date:s[0],format:s[1],title:s[2],status:s[3]});});
+let filter='all',page=0,sortMode=localStorage.getItem('cc-sort')||'today',cursor=new Date(2026,11,1);
 const accents=['#EAFF00','#2f7bff','#ff5fa2','#00b4a0','#dd0426'];
 let accent=localStorage.getItem('cc-accent2')||accents[0];
 const mq=['No slop','Just ship','Post reels','No excuses'];
 const mqHTML=Array(3).fill(mq).flat().map((w,i)=>`<span class="oval ${i%2?'alt':''}">${w}</span>`).join('');
-document.getElementById('mq1').innerHTML=mqHTML;document.getElementById('mq2').innerHTML=mqHTML;
-function save(){localStorage.setItem('cc-posts',JSON.stringify(posts))}
+
+function save(){localStorage.setItem('cc-posts-v2',JSON.stringify(posts))}
 function setAccent(a){accent=a;document.documentElement.style.setProperty('--accent',a);localStorage.setItem('cc-accent2',a);document.querySelectorAll('.sw').forEach(s=>s.classList.toggle('on',s.dataset.a===a))}
 const ICONS={reel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="3" width="18" height="18"/><path d="M10 8.5v7l6-3.5z" fill="currentColor" stroke="none"/></svg>',carousel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="7" y="7" width="14" height="14"/><path d="M3 17V5a2 2 0 0 1 2-2h12"/></svg>',story:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="9" stroke-dasharray="4 3"/><circle cx="12" cy="12" r="3" fill="currentColor" stroke="none"/></svg>'};
 function fmtIcon(f){return `<span class="fmt">${ICONS[f]||''}${f}</span>`}
@@ -134,36 +151,42 @@ function render(){
  document.getElementById('sw').innerHTML=`<button class="wheel" onclick="document.getElementById('pal').classList.toggle('open')" aria-label="Change accent color"></button><div class="palette" id="pal">`+accents.map(a=>`<button class="sw ${a===accent?'on':''}" data-a="${a}" style="background:${a}" onclick="setAccent('${a}')" aria-label="accent ${a}"></button>`).join('')+'</div>';
  const nx=posts.filter(p=>p.status!=='posted').sort((a,b)=>a.date.localeCompare(b.date))[0];
  document.getElementById('big').innerHTML='<span>'+posts.filter(p=>p.status!=='posted').length+' posts</span> to ship';
- document.getElementById('next').innerHTML=nx?`<b>Next up</b><div style="font-size:24px;font-weight:900;margin:4px 0">${nx.title}</div><div>${fmt(nx.date)} · ${nx.format} · ${nx.status}</div>`:'All posted';
- document.getElementById('upcoming').innerHTML=posts.filter(p=>p.status!=='posted').sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).slice(0,8).map(p=>`<div class="up" onclick="openEvent(${p.id})"><span class="when">${fmt(p.date)}${p.time?' · '+p.time:''}</span><b>${p.title}</b><small>${p.format} · ${p.status}</small></div>`).join('')||'<div class="up">Nothing upcoming</div>';
- document.getElementById('stats').innerHTML=['reel','carousel','story'].map(f=>`<div class="stat"><b>${posts.filter(p=>p.format===f&&p.status!=='posted').length}</b><span>${f}s to ship</span></div>`).join('')+`<div class="stat"><b>${posts.filter(p=>p.status==='posted').length}</b><span>posted</span></div>`;
- document.getElementById('filters').innerHTML=['all','reel','carousel','story'].map(f=>`<button class="chip ${filter===f?'on':''}" onclick="filter='${f}';page=0;render()">${f}</button>`).join('');
- const y=cursor.getFullYear(),m=cursor.getMonth();
- document.getElementById('mlabel').textContent=cursor.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
- const first=new Date(y,m,1),start=new Date(y,m,1-((first.getDay()+6)%7)),today=new Date().toISOString().slice(0,10);
- let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="dow">${d}</div>`).join('');
- for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const iso=d.toISOString().slice(0,10);
+ const _nx=document.getElementById('next');if(_nx)_nx.innerHTML=nx?`<b>Next up</b><div style="font-size:24px;font-weight:900;margin:4px 0">${nx.title}</div><div>${fmt(nx.date)} · ${nx.format} · ${nx.status}</div>`:'All posted';
+ const _up=document.getElementById('upcoming');if(_up)_up.innerHTML=posts.filter(p=>p.status!=='posted').sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||''))).slice(0,8).map(p=>`<div class="up" onclick="openEvent(${p.id})"><span class="when">${fmt(p.date)}${p.time?' · '+p.time:''}</span><b>${p.title}</b><small>${p.format} · ${p.status}</small></div>`).join('')||'<div class="up">Nothing upcoming</div>';
+ const _st=document.getElementById('stats');if(_st)_st.innerHTML=['reel','carousel','story'].map(f=>`<div class="stat"><b>${posts.filter(p=>p.format===f&&p.status!=='posted').length}</b><span>${f}s to ship</span></div>`).join('')+`<div class="stat"><b>${posts.filter(p=>p.status==='posted').length}</b><span>posted</span></div>`;
+ const _fic={all:'ph-squares-four',reel:'ph-film-strip',carousel:'ph-stack',story:'ph-circle-dashed'};
+const _fl=document.getElementById('filters');if(_fl)_fl.innerHTML=['all','reel','carousel','story'].map(f=>`<button class="chip iconbtn ${filter===f?'on':''}" title="${f}" onclick="filter='${f}';page=0;document.getElementById('filterdlg').close();render()"><i class="ph ${_fic[f]}"></i></button>`).join('');
+ const isoOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'),today=isoOf(new Date());
+ const start=new Date();start.setHours(0,0,0,0);start.setDate(start.getDate()+weekOffset*7);
+ const m=start.getMonth();
+ document.getElementById('mlabel').textContent=start.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})+' →';
+ let h=Array.from({length:7},(_,i)=>{const d=new Date(start);d.setDate(start.getDate()+i);return `<div class="dow">${d.toLocaleDateString('en-IN',{weekday:'short'})}</div>`}).join('');
+ for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const iso=isoOf(d);
   const evs=posts.filter(p=>p.date===iso&&(filter==='all'||p.format===filter));
-  h+=`<div class="day ${d.getMonth()!==m?'dim':''} ${iso===today?'today':''}"><div class="n">${d.getDate()}</div>`+
+  h+=`<div class="day  ${iso===today?'today':''} ${iso<today?'past':''}"><div class="n">${d.getDate()}</div>`+
    evs.map(p=>`<div class="ev ${p.format}-ev ${p.status}" onclick="openEvent(${p.id})"><small>${p.format} · ${p.status}</small><span class="t">${p.title}</span><span class="tip"><b>${p.title}</b><br>${fmt(p.date)} · ${p.format} · ${p.status}<br>Click to open</span></div>`).join('')+'</div>'}
  document.getElementById('cal').innerHTML=h;
- const allRows=posts.filter(p=>filter==='all'||p.format===filter).sort((a,b)=>a.date.localeCompare(b.date));
+ const _t=new Date(),_today=_t.getFullYear()+'-'+String(_t.getMonth()+1).padStart(2,'0')+'-'+String(_t.getDate()).padStart(2,'0');
+ const _f=posts.filter(p=>filter==='all'||p.format===filter);
+ const allRows=sortMode==='latest'?_f.sort((a,b)=>b.date.localeCompare(a.date)):sortMode==='oldest'?_f.sort((a,b)=>a.date.localeCompare(b.date)):[..._f.filter(p=>p.date>=_today).sort((a,b)=>a.date.localeCompare(b.date)),..._f.filter(p=>p.date<_today).sort((a,b)=>b.date.localeCompare(a.date))];
+ 
  const pages=Math.max(1,Math.ceil(allRows.length/10));if(page>=pages)page=pages-1;
  document.getElementById('pager').innerHTML=`<button class="chip" ${page===0?'disabled':''} onclick="page--;render()">← Prev</button><b>Page ${page+1} / ${pages}</b><button class="chip" ${page>=pages-1?'disabled':''} onclick="page++;render()">Next →</button>`;
  document.getElementById('rows').innerHTML=allRows.slice(page*10,page*10+10)
-  .map(p=>`<tr><td>${fmt(p.date)}</td><td>${fmtIcon(p.format)}</td><td>${p.title}</td>
-  <td><select onchange="setStatus(${p.id},this.value)">${['idea','draft','ready','posted'].map(s=>`<option ${s===p.status?'selected':''}>${s}</option>`).join('')}</select></td>
+  .map(p=>`<tr class="row-${p.format}"><td>${fmt(p.date)}</td><td>${p.title}</td>
+  <td><select onchange="setStatus(${p.id},this.value)">${['idea','draft','ready','postponed','posted'].map(s=>`<option ${s===p.status?'selected':''}>${s}</option>`).join('')}</select></td>
   <td><button class="chip" onclick="del(${p.id})">Delete</button></td></tr>`).join('');
 }
-function move(n){cursor.setMonth(cursor.getMonth()+n);render()}
+let weekOffset=0;function move(n){weekOffset+=n;render()}
 function openEvent(id){const p=posts.find(x=>x.id===id);location.hash='event/'+id;
  document.getElementById('main').innerHTML=`<button class="chip" onclick="location.hash='';location.reload()">← Back</button>
  <div class="next" style="margin-top:18px"><b>${p.format} · ${p.status}</b>
  <div style="font-size:34px;font-weight:900;margin:6px 0">${p.title}</div>
  <div>${fmt(p.date)} · @offscript.page</div>
  <p>Hook first 2 seconds, captions on, one idea. ${p.format==='carousel'?'Cite sources in caption, slides clean.':p.format==='story'?'Off-day story, keep it light.':'Short reel, DM CTA, bio link ready.'}</p>
- <div class="bar">${['idea','draft','ready','posted'].map(x=>`<button class="chip ${x===p.status?'on':''}" onclick="setStatus(${p.id},'${x}');openEvent(${p.id})">${x}</button>`).join('')}
+ <div class="bar">${['idea','draft','ready','postponed','posted'].map(x=>`<button class="chip ${x===p.status?'on':''}" onclick="setStatus(${p.id},'${x}');openEvent(${p.id})">${x}</button>`).join('')}
  <button class="chip" onclick="del(${p.id});location.hash='';location.reload()">Delete</button></div></div>`}
+function setSort(v){sortMode=v;localStorage.setItem('cc-sort',v);page=0;document.getElementById('sortdlg').close();render()}
 function setStatus(id,s){posts.find(x=>x.id===id).status=s;save();render()}
 function del(id){posts=posts.filter(x=>x.id!==id);save();render()}
 document.getElementById('add').onsubmit=e=>{e.preventDefault();posts.push({id:Date.now(),date:d.value,time:tm.value,format:f.value,title:t.value,status:'idea'});save();render();t.value=''};
