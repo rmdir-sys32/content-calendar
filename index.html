@@ -1,0 +1,97 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Content Calendar — @offscript.page</title>
+<style>
+:root{--primary:#141414;--secondary:#f4f1ea;--accent:#dd0426}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--secondary);color:var(--primary)}
+header{display:flex;justify-content:space-between;align-items:flex-start;padding:28px 32px 8px}
+h1{margin:0;font-size:34px;letter-spacing:-.5px}.sub{opacity:.6;margin-top:4px}
+.swatches{display:flex;gap:10px;padding-top:8px}.sw{width:28px;height:28px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
+.sw.on{border-color:var(--primary)}
+main{padding:16px 32px 48px;max-width:1180px;margin:auto}
+.bar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+button.chip,button.act{background:#fff;border:1px solid #ddd;border-radius:999px;padding:8px 16px;cursor:pointer;font:inherit}
+button.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+button.act{background:var(--primary);color:#fff;border-color:var(--primary)}
+.next{background:#fff;border-left:6px solid var(--accent);border-radius:14px;padding:18px 20px;margin:8px 0 20px}
+.next b{color:var(--accent);text-transform:uppercase;font-size:12px;letter-spacing:1px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.dow{font-size:12px;text-transform:uppercase;letter-spacing:1px;opacity:.55;padding:4px}
+.day{background:#fff;border-radius:12px;min-height:104px;padding:8px;font-size:12px}
+.day.dim{opacity:.35}.day.today{outline:2px solid var(--accent)}
+.day .n{font-weight:700;margin-bottom:6px}
+.ev{border-left:4px solid var(--accent);background:var(--secondary);border-radius:6px;padding:5px 7px;margin-bottom:5px;cursor:pointer}
+.ev small{display:block;opacity:.6;text-transform:uppercase;font-size:10px;letter-spacing:.5px}
+.ev{position:relative}.ev .tip{display:none;position:absolute;z-index:9;left:0;top:calc(100% + 6px);width:230px;background:var(--primary);color:#fff;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.25)}.ev:hover .tip{display:block}.ev.posted{opacity:.5}.ev.posted .t{text-decoration:line-through}
+h2{margin:28px 0 10px}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden}
+td,th{padding:11px 14px;text-align:left;border-bottom:1px solid #eee;font-size:14px}
+select,input{font:inherit;padding:7px 10px;border:1px solid #ddd;border-radius:8px;background:#fff}
+form.add{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+@media(max-width:760px){.grid{grid-template-columns:repeat(7,minmax(44px,1fr));overflow-x:auto}.day{min-height:76px;font-size:10px}main,header{padding-left:16px;padding-right:16px}}
+</style></head><body>
+<header><div><h1>Content Calendar</h1><div class="sub">@offscript.page · 3 reels + 2 carousels a week · stories on off days</div></div>
+<div class="swatches" id="sw"></div></header>
+<main id="main">
+<div class="next" id="next"></div>
+<div class="bar" id="filters"></div>
+<div class="bar"><button class="chip" onclick="move(-1)">← Prev month</button><b id="mlabel" style="align-self:center"></b><button class="chip" onclick="move(1)">Next month →</button></div>
+<div class="grid" id="cal"></div>
+<h2>All posts</h2>
+<form class="add" id="add"><input type="date" id="d" required><select id="f"><option>reel</option><option>carousel</option><option>story</option></select>
+<input id="t" placeholder="Hook / title idea" required style="flex:1;min-width:200px"><button class="act">Add</button></form>
+<table><thead><tr><th>Date</th><th>Format</th><th>Idea</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+</main>
+<script>
+const seed=[
+["2026-12-26","reel","Day 1 Sarvam hackathon","posted"],["2026-12-28","reel","Day 2-3 Sarvam hackathon","posted"],
+["2026-12-29","carousel","Startup grants carousel (sources cited)","posted"],["2026-12-30","reel","Day 4 Ghanti brand reel (7s, ready)","ready"],
+["2026-12-31","story","Year-end build recap story","idea"],["2027-01-01","reel","Day 5 Ghanti finale: done vs left","draft"],
+["2027-01-02","carousel","Tools I used to build Ghanti","idea"],["2027-01-04","reel","My agent calls my phone (demo)","idea"],
+["2027-01-05","story","Poll: notifications or calls?","idea"],["2027-01-06","reel","Lucknow Tpot: building a tech community","idea"],
+["2027-01-07","carousel","Free credits stack for indie builders","idea"],["2027-01-08","reel","Chai + code life reel","idea"],
+["2027-01-11","reel","Klik: tap earbuds, take photo","idea"],["2027-01-12","story","Behind the scenes: desk setup","idea"],
+["2027-01-13","reel","5x hack wins: what actually worked","idea"],["2027-01-14","carousel","Hackathon submission checklist","idea"],
+["2027-01-15","reel","Toolbin: my saved posts, organized","idea"],["2027-01-18","reel","Build in public: week update","idea"],
+["2027-01-19","story","Q&A story","idea"],["2027-01-20","reel","One AI tool I use daily","idea"],
+["2027-01-21","carousel","APIs every indie hacker should know","idea"],["2027-01-22","reel","Lucknow tech scene reel","idea"]];
+let posts=JSON.parse(localStorage.getItem('cc-posts')||'null')||seed.map((s,i)=>({id:i,date:s[0],format:s[1],title:s[2],status:s[3]}));
+let filter='all',cursor=new Date(2026,11,1);
+const accents=['#dd0426','#0f766e','#4f46e5','#d97706','#db2777'];
+let accent=localStorage.getItem('cc-accent')||accents[0];
+function save(){localStorage.setItem('cc-posts',JSON.stringify(posts))}
+function setAccent(a){accent=a;document.documentElement.style.setProperty('--accent',a);localStorage.setItem('cc-accent',a);render()}
+function fmt(d){return new Date(d+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})}
+function render(){
+ document.getElementById('sw').innerHTML=accents.map(a=>`<button class="sw ${a===accent?'on':''}" style="background:${a}" onclick="setAccent('${a}')" aria-label="accent ${a}"></button>`).join('');
+ const nx=posts.filter(p=>p.status!=='posted').sort((a,b)=>a.date.localeCompare(b.date))[0];
+ document.getElementById('next').innerHTML=nx?`<b>Next up</b><div style="font-size:20px;font-weight:700;margin:4px 0">${nx.title}</div><div>${fmt(nx.date)} · ${nx.format} · ${nx.status}</div>`:'All posted 🎉';
+ document.getElementById('filters').innerHTML=['all','reel','carousel','story'].map(f=>`<button class="chip ${filter===f?'on':''}" onclick="filter='${f}';render()">${f}</button>`).join('');
+ const y=cursor.getFullYear(),m=cursor.getMonth();
+ document.getElementById('mlabel').textContent=cursor.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
+ const first=new Date(y,m,1),start=new Date(y,m,1-((first.getDay()+6)%7)),today=new Date().toISOString().slice(0,10);
+ let h=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>`<div class="dow">${d}</div>`).join('');
+ for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const iso=d.toISOString().slice(0,10);
+  const evs=posts.filter(p=>p.date===iso&&(filter==='all'||p.format===filter));
+  h+=`<div class="day ${d.getMonth()!==m?'dim':''} ${iso===today?'today':''}"><div class="n">${d.getDate()}</div>`+
+   evs.map(p=>`<div class="ev ${p.status}" onclick="openEvent(${p.id})"><small>${p.format} · ${p.status}</small><span class="t">${p.title}</span><span class="tip"><b>${p.title}</b><br>${fmt(p.date)} · ${p.format} · ${p.status}<br>Click to open event page</span></div>`).join('')+'</div>'}
+ document.getElementById('cal').innerHTML=h;
+ document.getElementById('rows').innerHTML=posts.filter(p=>filter==='all'||p.format===filter).sort((a,b)=>a.date.localeCompare(b.date))
+  .map(p=>`<tr><td>${fmt(p.date)}</td><td>${p.format}</td><td>${p.title}</td>
+  <td><select onchange="setStatus(${p.id},this.value)">${['idea','draft','ready','posted'].map(s=>`<option ${s===p.status?'selected':''}>${s}</option>`).join('')}</select></td>
+  <td><button class="chip" onclick="del(${p.id})">Delete</button></td></tr>`).join('');
+}
+function move(n){cursor.setMonth(cursor.getMonth()+n);render()}
+function openEvent(id){const p=posts.find(x=>x.id===id);location.hash='event/'+id;
+ document.getElementById('main').innerHTML=`<button class="chip" onclick="location.hash='';location.reload()">← Back to calendar</button>
+ <div class="next" style="margin-top:18px"><b>${p.format} · ${p.status}</b>
+ <div style="font-size:30px;font-weight:800;margin:6px 0">${p.title}</div>
+ <div>${fmt(p.date)} · @offscript.page</div>
+ <p style="opacity:.75">Hook first 2 seconds, captions on, one idea. ${p.format==='carousel'?'Cite sources in caption, slides clean.':p.format==='story'?'Off-day story, keep it light.':'Short reel, DM CTA, bio link ready.'}</p>
+ <div class="bar">${['idea','draft','ready','posted'].map(x=>`<button class="chip ${x===p.status?'on':''}" onclick="setStatus(${p.id},'${x}');openEvent(${p.id})">${x}</button>`).join('')}
+ <button class="chip" onclick="del(${p.id});location.hash='';location.reload()">Delete</button></div></div>`}
+function cycle(id){const order=['idea','draft','ready','posted'];const p=posts.find(x=>x.id===id);p.status=order[Math.min(3,order.indexOf(p.status)+1)];save();render()}
+function setStatus(id,s){posts.find(x=>x.id===id).status=s;save();render()}
+function del(id){posts=posts.filter(x=>x.id!==id);save();render()}
+document.getElementById('add').onsubmit=e=>{e.preventDefault();posts.push({id:Date.now(),date:d.value,format:f.value,title:t.value,status:'idea'});save();render();t.value=''};
+document.documentElement.style.setProperty('--accent',accent);render();
+</script></body></html>
