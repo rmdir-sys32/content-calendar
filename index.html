@@ -189,6 +189,5 @@ function openEvent(id){const p=posts.find(x=>x.id===id);location.hash='event/'+i
 function setSort(v){sortMode=v;localStorage.setItem('cc-sort',v);page=0;document.getElementById('sortdlg').close();render()}
 function setStatus(id,s){posts.find(x=>x.id===id).status=s;save();render()}
 function del(id){posts=posts.filter(x=>x.id!==id);save();render()}
-document.getElementById('add').onsubmit=e=>{e.preventDefault();posts.push({id:Date.now(),date:d.value,time:tm.value,format:f.value,title:t.value,status:'idea'});save();render();t.value=''};
 document.documentElement.style.setProperty('--accent',accent);render();
 </script></body></html>
