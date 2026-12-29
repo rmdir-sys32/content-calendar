@@ -72,7 +72,7 @@ function fmt(d){return new Date(d+'T00:00').toLocaleDateString('en-IN',{day:'num
 function render(){
  document.getElementById('sw').innerHTML=accents.map(a=>`<button class="sw ${a===accent?'on':''}" style="background:${a}" onclick="setAccent('${a}')" aria-label="accent ${a}"></button>`).join('');
  const nx=posts.filter(p=>p.status!=='posted').sort((a,b)=>a.date.localeCompare(b.date))[0];
- document.getElementById('next').innerHTML=nx?`<b>Next up</b><div style="font-size:20px;font-weight:700;margin:4px 0">${nx.title}</div><div>${fmt(nx.date)} · ${nx.format} · ${nx.status}</div>`:'All posted 🎉';
+ document.getElementById('big').innerHTML=posts.filter(p=>p.status!=='posted').length+' posts<br>to ship';document.getElementById('next').innerHTML=nx?`<b>Next up</b><div style="font-size:20px;font-weight:700;margin:4px 0">${nx.title}</div><div>${fmt(nx.date)} · ${nx.format} · ${nx.status}</div>`:'All posted 🎉';
  document.getElementById('filters').innerHTML=['all','reel','carousel','story'].map(f=>`<button class="chip ${filter===f?'on':''}" onclick="filter='${f}';render()">${f}</button>`).join('');
  const y=cursor.getFullYear(),m=cursor.getMonth();
  document.getElementById('mlabel').textContent=cursor.toLocaleDateString('en-IN',{month:'long',year:'numeric'});
