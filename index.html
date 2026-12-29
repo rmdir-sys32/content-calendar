@@ -1,33 +1,37 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Content Calendar — @offscript.page</title>
 <style>
-:root{--primary:#141414;--secondary:#f4f1ea;--accent:#dd0426}
-*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;background:var(--secondary);color:var(--primary)}
-header{display:flex;justify-content:space-between;align-items:flex-start;padding:28px 32px 8px}
-h1{margin:0;font-size:34px;letter-spacing:-.5px}.sub{opacity:.6;margin-top:4px}
-.swatches{display:flex;gap:10px;padding-top:8px}.sw{width:28px;height:28px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
-.sw.on{border-color:var(--primary)}
-main{padding:16px 32px 48px;max-width:1180px;margin:auto}
-.bar{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
-button.chip,button.act{background:#fff;border:1px solid #ddd;border-radius:999px;padding:8px 16px;cursor:pointer;font:inherit}
-button.chip.on{background:var(--accent);color:#fff;border-color:var(--accent)}
-button.act{background:var(--primary);color:#fff;border-color:var(--primary)}
-.next{background:#fff;border-left:6px solid var(--accent);border-radius:14px;padding:18px 20px;margin:8px 0 20px}
-.next b{color:var(--accent);text-transform:uppercase;font-size:12px;letter-spacing:1px}
-.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
-.dow{font-size:12px;text-transform:uppercase;letter-spacing:1px;opacity:.55;padding:4px}
-.day{background:#fff;border-radius:12px;min-height:104px;padding:8px;font-size:12px}
-.day.dim{opacity:.35}.day.today{outline:2px solid var(--accent)}
-.day .n{font-weight:700;margin-bottom:6px}
-.ev{border-left:4px solid var(--accent);background:var(--secondary);border-radius:6px;padding:5px 7px;margin-bottom:5px;cursor:pointer}
-.ev small{display:block;opacity:.6;text-transform:uppercase;font-size:10px;letter-spacing:.5px}
-.ev{position:relative}.ev .tip{display:none;position:absolute;z-index:9;left:0;top:calc(100% + 6px);width:230px;background:var(--primary);color:#fff;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.5;box-shadow:0 8px 24px rgba(0,0,0,.25)}.ev:hover .tip{display:block}.ev.posted{opacity:.5}.ev.posted .t{text-decoration:line-through}
-h2{margin:28px 0 10px}
-table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden}
-td,th{padding:11px 14px;text-align:left;border-bottom:1px solid #eee;font-size:14px}
-select,input{font:inherit;padding:7px 10px;border:1px solid #ddd;border-radius:8px;background:#fff}
+:root{--primary:#111;--secondary:#f6f3ec;--accent:#dd0426}
+*{box-sizing:border-box}body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--secondary);color:var(--primary)}
+header{display:flex;justify-content:space-between;align-items:flex-start;padding:22px 28px 0;border-bottom:3px solid #111}
+h1{margin:0;font-size:56px;font-weight:900;letter-spacing:-2px;text-transform:uppercase;line-height:.95}
+.sub{font-weight:700;margin:8px 0 14px}
+.swatches{display:flex;gap:8px;padding-top:10px}.sw{width:30px;height:30px;border:3px solid #111;cursor:pointer;padding:0;border-radius:0}
+.sw.on{outline:3px solid var(--accent);outline-offset:2px}
+main{padding:0 28px 0;max-width:1240px;margin:auto}
+.bar{display:flex;gap:0;flex-wrap:wrap;margin:16px 0}
+button.chip,button.act{background:#fff;border:2px solid #111;border-radius:0;padding:9px 18px;cursor:pointer;font:inherit;font-weight:800;margin-right:-2px}
+button.chip.on{background:var(--accent);color:#fff}
+button.act{background:#111;color:#fff}
+.next{background:#ffd60a;border:3px solid #111;border-radius:0;padding:20px 22px;margin:18px 0}
+.next b{color:#111;text-transform:uppercase;font-size:13px;letter-spacing:2px}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:0;border:2px solid #111}
+.dow{font-size:12px;font-weight:900;text-transform:uppercase;letter-spacing:1px;padding:8px;background:#111;color:#fff}
+.day{background:#fff;border:1px solid #111;min-height:118px;padding:8px;font-size:12px}
+.day.dim{opacity:.4}.day.today{background:#ffe9ec;box-shadow:inset 0 0 0 3px var(--accent)}
+.day .n{font-weight:900;font-size:18px;margin-bottom:6px}
+.ev{position:relative;border:2px solid #111;border-radius:0;padding:6px 8px;margin-bottom:6px;cursor:pointer;font-weight:700}
+.ev small{display:block;text-transform:uppercase;font-size:10px;letter-spacing:.5px;font-weight:900}
+.ev .tip{display:none;position:absolute;z-index:9;left:0;top:calc(100% + 6px);width:240px;background:#111;color:#fff;padding:10px 12px;font-size:12px;line-height:1.5}
+.ev:hover .tip{display:block}.ev.posted{opacity:.55}.ev.posted .t{text-decoration:line-through}
+h2{margin:30px 0 10px;font-size:34px;font-weight:900;text-transform:uppercase;letter-spacing:-1px}
+table{width:100%;border-collapse:collapse;background:#fff;border:3px solid #111}
+td,th{padding:11px 14px;text-align:left;border-bottom:2px solid #111;font-size:14px}
+th{background:#111;color:#fff;text-transform:uppercase;font-size:12px;letter-spacing:1px}
+select,input{font:inherit;padding:8px 10px;border:2px solid #111;border-radius:0;background:#fff}
 form.add{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
-@media(max-width:760px){.grid{grid-template-columns:repeat(7,minmax(44px,1fr));overflow-x:auto}.day{min-height:76px;font-size:10px}main,header{padding-left:16px;padding-right:16px}}
+footer{background:#111;color:#fff;margin:36px -28px 0;padding:18px 28px;font-size:34px;font-weight:900;display:flex;gap:6vw;overflow:hidden;white-space:nowrap}
+@media(max-width:760px){h1{font-size:38px}.grid{grid-template-columns:repeat(7,minmax(52px,1fr));overflow-x:auto}.day{min-height:84px;font-size:10px}main,header{padding-left:14px;padding-right:14px}footer{margin-left:-14px;margin-right:-14px}}
 </style></head><body>
 <header><div><h1>Content Calendar</h1><div class="sub">@offscript.page · 3 reels + 2 carousels a week · stories on off days</div></div>
 <div class="swatches" id="sw"></div></header>
@@ -40,7 +44,7 @@ form.add{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
 <form class="add" id="add"><input type="date" id="d" required><select id="f"><option>reel</option><option>carousel</option><option>story</option></select>
 <input id="t" placeholder="Hook / title idea" required style="flex:1;min-width:200px"><button class="act">Add</button></form>
 <table><thead><tr><th>Date</th><th>Format</th><th>Idea</th><th>Status</th><th></th></tr></thead><tbody id="rows"></tbody></table>
-</main>
+<footer><span>MON</span><span>TUE</span><span>WED</span><span>THU</span><span>FRI</span><span>SAT</span><span>SUN</span></footer></main>
 <script>
 const seed=[
 ["2026-12-26","reel","Day 1 Sarvam hackathon","posted"],["2026-12-28","reel","Day 2-3 Sarvam hackathon","posted"],
@@ -73,7 +77,7 @@ function render(){
  for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const iso=d.toISOString().slice(0,10);
   const evs=posts.filter(p=>p.date===iso&&(filter==='all'||p.format===filter));
   h+=`<div class="day ${d.getMonth()!==m?'dim':''} ${iso===today?'today':''}"><div class="n">${d.getDate()}</div>`+
-   evs.map(p=>`<div class="ev ${p.status}" onclick="openEvent(${p.id})"><small>${p.format} · ${p.status}</small><span class="t">${p.title}</span><span class="tip"><b>${p.title}</b><br>${fmt(p.date)} · ${p.format} · ${p.status}<br>Click to open event page</span></div>`).join('')+'</div>'}
+   evs.map(p=>`<div class="ev ${p.status}" style="background:${{reel:'#2f7bff',carousel:'#ffd60a',story:'#ff5fa2'}[p.format]};color:${p.format==='reel'?'#fff':'#111'}" onclick="openEvent(${p.id})"><small>${p.format} · ${p.status}</small><span class="t">${p.title}</span><span class="tip"><b>${p.title}</b><br>${fmt(p.date)} · ${p.format} · ${p.status}<br>Click to open event page</span></div>`).join('')+'</div>'}
  document.getElementById('cal').innerHTML=h;
  document.getElementById('rows').innerHTML=posts.filter(p=>filter==='all'||p.format===filter).sort((a,b)=>a.date.localeCompare(b.date))
   .map(p=>`<tr><td>${fmt(p.date)}</td><td>${p.format}</td><td>${p.title}</td>
