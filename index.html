@@ -1,5 +1,6 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Content Calendar — @offscript.page</title>
+<script>document.documentElement.style.setProperty('--accent',localStorage.getItem('cc-accent2')||'#EAFF00')</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,700;0,900;1,900&family=Archivo+Narrow:wght@600;700&display=swap" rel="stylesheet">
 <style>
 :root{--canvas:#EAE9E2;--ink:#000;--neon:#EAFF00;--accent:#EAFF00}
@@ -97,10 +98,10 @@ const mq=['No slop','Just ship','Post reels','No excuses'];
 const mqHTML=Array(3).fill(mq).flat().map((w,i)=>`<span class="oval ${i%2?'alt':''}">${w}</span>`).join('');
 document.getElementById('mq1').innerHTML=mqHTML;document.getElementById('mq2').innerHTML=mqHTML;
 function save(){localStorage.setItem('cc-posts',JSON.stringify(posts))}
-function setAccent(a){accent=a;document.documentElement.style.setProperty('--accent',a);localStorage.setItem('cc-accent2',a);render()}
+function setAccent(a){accent=a;document.documentElement.style.setProperty('--accent',a);localStorage.setItem('cc-accent2',a);document.querySelectorAll('.sw').forEach(s=>s.classList.toggle('on',s.dataset.a===a))}
 function fmt(d){return new Date(d+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})}
 function render(){
- document.getElementById('sw').innerHTML=accents.map(a=>`<button class="sw ${a===accent?'on':''}" style="background:${a}" onclick="setAccent('${a}')" aria-label="accent ${a}"></button>`).join('');
+ document.getElementById('sw').innerHTML=accents.map(a=>`<button class="sw ${a===accent?'on':''}" data-a="${a}" style="background:${a}" onclick="setAccent('${a}')" aria-label="accent ${a}"></button>`).join('');
  const nx=posts.filter(p=>p.status!=='posted').sort((a,b)=>a.date.localeCompare(b.date))[0];
  document.getElementById('big').innerHTML='<span>'+posts.filter(p=>p.status!=='posted').length+' posts</span> to ship';
  document.getElementById('next').innerHTML=nx?`<b>Next up</b><div style="font-size:24px;font-weight:900;margin:4px 0">${nx.title}</div><div>${fmt(nx.date)} · ${nx.format} · ${nx.status}</div>`:'All posted';
