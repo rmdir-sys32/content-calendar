@@ -153,10 +153,10 @@ const seed=[
 ["2027-01-15","reel","Your GitHub profile is your resume: fix these 3 things","idea","muse"],
 ["2027-01-18","carousel","How LLMs actually work, in 7 slides","idea","muse"],
 ["2027-01-20","reel","I automated my morning routine with one script","idea","muse"],
-["2027-01-22","reel","3 ways to build on your PC from your phone","idea"],
-["2027-01-01","reel","Make LAI labs reel","idea"]];
+["2027-01-22","reel","3 ways to build on your PC from your phone","idea"],["2027-01-25","reel","I have a lot of micro-project ideas in my brain — how I complete them and write code just for myself (MVP)","idea"],["2027-01-27","reel","I tried building a full app only from my phone for 7 days — results","idea","muse"],["2027-01-29","carousel","I gave my AI agent my PC for a week — what it actually shipped","idea","muse"],["2027-02-01","reel","30 days of posting what I build — honest numbers","idea","muse"],["2027-02-03","reel","I rebuilt my own tool in public — before vs after","idea","muse"],["2027-02-05","carousel","What 5 hackathons taught me that tutorials didn't","idea","muse"],
+["2027-01-01","reel","Telegram tts","idea"],["2027-01-03","reel","Introduce urself to the world","idea"]];
 let posts=JSON.parse(localStorage.getItem('cc-posts-v2')||'null')||[];
-posts=posts.filter(p=>p&&p.date&&p.title);posts.forEach(p=>{p.date=String(p.date);p.title=String(p.title);p.format=p.format||'reel';p.status=p.status||'idea'});
+posts=posts.filter(p=>p&&p.date&&p.title&&p.title!=='Make LAI labs reel');posts.forEach(p=>{p.date=String(p.date);p.title=String(p.title);p.format=p.format||'reel';p.status=p.status||'idea'});
 seed.forEach((s,i)=>{if(!posts.some(p=>p.title===s[2]))posts.push({id:1000+i,date:s[0],format:s[1],title:s[2],status:s[3],source:s[4]||'alien'});});
 let filter='all',page=0,sortMode=localStorage.getItem('cc-sort')||'today',cursor=new Date(2026,11,1);
 const accents=['#EAFF00','#2f7bff','#ff5fa2','#00b4a0','#dd0426'];
@@ -174,7 +174,7 @@ const ICONS={reel:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 function fmtIcon(f){return `<span class="fmt">${ICONS[f]||''}${f}</span>`}
 function fmt(d){return new Date(d+'T00:00').toLocaleDateString('en-IN',{day:'numeric',month:'short'})}
 
-let tab='study';let studyMode='weekly';
+let tab='content';let studyMode='weekly';
 const studyDone=JSON.parse(localStorage.getItem('cc-study-done')||'{}');
 const study=(()=>{const out=[];const start=new Date(2026,11,30);const A=[3,5,5,3,5,5,8],B=[2,3,3,2,3,3,0];
 const bCats=['DSA','Core CS','GSoC','DSA','Core CS','Applications'];
@@ -184,7 +184,7 @@ const phase=w<12?'Phase A':'Phase B';
 out.push({id:10000+w*7+d*2,date:iso,format:'reel',title:(d===6?'Flex / review':'Agentic AI')+' · '+A[d]+'h',status:studyDone[10000+w*7+d*2]||'idea'});
 if(B[d])out.push({id:10001+w*7+d*2,date:iso,format:'carousel',title:bCats[(w+d)%6]+' · '+B[d]+'h',status:studyDone[10001+w*7+d*2]||'idea'});}
 return out})();
-const clashes=[["2027-01-01","CLASH: LAI labs reel deadline"],["2027-01-02","CLASH: 10 fun AI projects ep.1 reel"],["2027-01-04","CLASH: Creativity vs intelligence reel"],["2027-01-05","CLASH: Kaggle agent deadline 23:59 UTC"],["2027-01-08","CLASH: Hack UP prelims end / Tailscale reel"]].map((c,i)=>({id:20000+i,date:c[0],format:'story',title:c[1],status:'idea'}));
+const clashes=[["2027-01-02","CLASH: 10 fun AI projects ep.1 reel"],["2027-01-04","CLASH: Creativity vs intelligence reel"],["2027-01-05","CLASH: Kaggle agent deadline 23:59 UTC"],["2027-01-08","CLASH: Hack UP prelims end / Tailscale reel"]].map((c,i)=>({id:20000+i,date:c[0],format:'story',title:c[1],status:'idea'}));
 study.push(...clashes);
 
 
